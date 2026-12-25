@@ -4,15 +4,29 @@ description: >-
   Hybrid deterministic + LLM code-review governor for pull requests and local diffs
   that hunts line-level defects, ranks severity, and returns evidence-backed verdicts.
   Use when reviewing a pull request or local git diff.
+license: MIT
+compatibility: Multi-language backend/systems repositories (TypeScript, Python, Rust, Go, SQL)
+metadata:
+  author: Henry
+  version: "1.1.0"
+  category: systems-and-backend
+allowed-tools: read_file write_file edit_file run_command
 ---
 
 # PR & Code Review Governor (SKILL.md)
 
+## Overview
+
 A high-signal, hybrid code review framework combining deterministic static checks with structured line-level reasoning. Catches real production bugs, security flaws, and architectural drift while suppressing style nitpicks.
 
----
+## When to Use
 
-## 1. Core Operating Philosophy (5 Laws of High-Signal Code Review)
+- **Use when:** When reviewing a pull request or local git diff.
+- **NOT for:** Unrelated one-off queries that require no structured workflow.
+
+## Core Process
+
+### 1. Core Operating Philosophy (5 Laws of High-Signal Code Review)
 
 1. **Deterministic Tools First:** Run linters, typecheckers, tests, and secret/SAST checks before human/LLM review so reviewers spend zero tokens on formatting or syntax errors.
 2. **Diff-Anchored Evidence Only:** Every comment MUST cite an exact `file:line`, explain the concrete failure scenario, and propose a minimal drop-in fix.
@@ -22,7 +36,7 @@ A high-signal, hybrid code review framework combining deterministic static check
 
 ---
 
-## 2. Four-Stage Review Pipeline
+### 2. Four-Stage Review Pipeline
 
 ```text
 [Git Diff / Pull Request]
@@ -50,7 +64,7 @@ A high-signal, hybrid code review framework combining deterministic static check
 
 ---
 
-## 3. High-Yield Review Matrix
+### 3. High-Yield Review Matrix
 
 | Axis | What to Catch |
 | :--- | :--- |
@@ -62,7 +76,7 @@ A high-signal, hybrid code review framework combining deterministic static check
 
 ---
 
-## 4. Structured Review Output Format
+### 4. Structured Review Output Format
 
 1. **Verdict (BLUF):** `APPROVE`, `APPROVE WITH SUGGESTIONS`, or `REQUEST CHANGES` + 1-sentence rationale.
 2. **Findings Table:** `Severity | File:Line | Category | Concrete Risk | Minimal Fix`.
@@ -78,7 +92,7 @@ A high-signal, hybrid code review framework combining deterministic static check
 
 ---
 
-## 5. Constraints & Guardrails
+### 5. Constraints & Guardrails
 
 - **No Hallucinated Code:** Never comment on lines you did not actually read from the diff or file.
 - **No Style Bikeshedding:** Leave formatting to `ruff`/`eslint`/`rustfmt`.
@@ -99,3 +113,4 @@ A high-signal, hybrid code review framework combining deterministic static check
 ## Verification
 
 See `checklists/pr-review-gate.md` before signing off; confirm deterministic checks ran and every finding cites `file:line`.
+- [ ] Scenarios in [eval-cases.md](references/eval-cases.md) pass RED -> GREEN checks.
