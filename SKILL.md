@@ -1,9 +1,6 @@
 ---
 name: pr-code-review-governor
-description: >-
-  Hybrid deterministic + LLM code-review governor for pull requests and local diffs
-  that hunts line-level defects, ranks severity, and returns evidence-backed verdicts.
-  Use when reviewing a pull request or local git diff.
+description: Hybrid deterministic + LLM code review hunting line-level defects with severity verdicts. Use when reviewing pull requests or local git diffs.
 license: MIT
 compatibility: Multi-language backend/systems repositories (TypeScript, Python, Rust, Go, SQL)
 metadata:
@@ -13,8 +10,7 @@ metadata:
 allowed-tools: read_file write_file edit_file run_command
 ---
 
-# PR & Code Review Governor (SKILL.md)
-
+# PR & Code Review Governor
 ## Overview
 
 A high-signal, hybrid code review framework combining deterministic static checks with structured line-level reasoning. Catches real production bugs, security flaws, and architectural drift while suppressing style nitpicks.
@@ -34,35 +30,17 @@ A high-signal, hybrid code review framework combining deterministic static check
 4. **Blast-Radius & Contract Awareness:** Verify whether changed signatures, DB columns, API DTOs, or env vars break callers, migrations, or backward compatibility.
 5. **Proof-Carrying PR Standard:** A PR is merge-ready only when it carries verifiable evidence (passing tests, migration safety, UI/API check, and clean diff with zero stray files).
 
----
-
 ### 2. Four-Stage Review Pipeline
 
-```text
-[Git Diff / Pull Request]
-           │
-           ▼
-┌────────────────────────────────────────────────────────┐
-│ Stage 1: Automated Deterministic Gate                  │ ── Typecheck, lint, test, secret scan, diff scope check
-└────────────────────────────────────────────────────────┘
-           │
-           ▼
-┌────────────────────────────────────────────────────────┐
-│ Stage 2: Line-Level Correctness & Concurrency Audit    │ ── Null/edge cases, races, error handling, resource leaks
-└────────────────────────────────────────────────────────┘
-           │
-           ▼
-┌────────────────────────────────────────────────────────┐
-│ Stage 3: Security, Performance & Contract Drift Audit  │ ── AuthZ/IDOR, injection, N+1 queries, breaking schemas
-└────────────────────────────────────────────────────────┘
-           │
-           ▼
-┌────────────────────────────────────────────────────────┐
-│ Stage 4: Severity-Ranked Verdict & Patch Summary       │ ── APPROVE / REQUEST CHANGES + exact file:line patches
-└────────────────────────────────────────────────────────┘
-```
-
----
+- [Git Diff / Pull Request]
+- ▼
+- Stage 1: Automated Deterministic Gate | Typecheck, lint, test, secret scan, diff scope check
+- ▼
+- Stage 2: Line-Level Correctness & Concurrency Audit | Null/edge cases, races, error handling, resource leaks
+- ▼
+- Stage 3: Security, Performance & Contract Drift Audit | AuthZ/IDOR, injection, N+1 queries, breaking schemas
+- ▼
+- Stage 4: Severity-Ranked Verdict & Patch Summary | APPROVE / REQUEST CHANGES + exact file:line patches
 
 ### 3. High-Yield Review Matrix
 
@@ -73,8 +51,6 @@ A high-signal, hybrid code review framework combining deterministic static check
 | **Security (OWASP)** | Missing auth/ownership check (IDOR), unparameterized SQL, `shell=True`, path traversal, leaked secrets, unvalidated uploads. |
 | **Performance** | N+1 queries inside loops, unbounded `SELECT *` / missing pagination, blocking CPU/sync I/O on async event loops, redundant re-renders. |
 | **Maintainability & YAGNI** | Dead code, speculative abstractions with 1 caller, hidden side effects, missing rollback/migration notes. |
-
----
 
 ### 4. Structured Review Output Format
 
@@ -89,8 +65,6 @@ A high-signal, hybrid code review framework combining deterministic static check
 ```
 - `Blocker (P0)` `api/user.ts:12`: SQL injection via string concatenation -> use parameterized query `db.query("SELECT id, email FROM users WHERE id = $1", [userId])`.
 - `High (P1)` `api/user.ts:12`: IDOR risk from trusting `req.body.id` -> extract identity from `req.user.id`.
-
----
 
 ### 5. Constraints & Guardrails
 
